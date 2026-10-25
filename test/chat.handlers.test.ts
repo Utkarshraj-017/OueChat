@@ -2,9 +2,31 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Server, Socket } from "socket.io";
 import { registerChatHandlers } from "../src/sockets/chat.handlers.js";
-import type { ChatIdentity, StoredMessage } from "../src/types/chat.types.js";
+import type {
+    ChatIdentity,
+    StoredMessage
+} from "../src/types/chat.types.js";
 
-type EventHandler = (...args: any[]) => unknown;
+type EventHandler = (...args: unknown[]) => unknown;
+
+interface AccessCheck {
+    rideId: string;
+    userId: string;
+}
+
+interface TestDependencies {
+    accessChecks: AccessCheck[];
+    hasChatAccess: (rideId: string, userId: string) => Promise<boolean>;
+    getRecentMessages: (rideId: string) => Promise<StoredMessage[]>;
+    createMessage: (
+        rideId: string,
+        userId: string,
+        senderName: string,
+        text: unknown
+    ) => Promise<StoredMessage>;
+}
+
+const messageCreatedAt = new Date("2026-01-01T00:00:00.000Z");
 
 class FakeSocket {
     readonly rooms = new Set<string>();
@@ -72,12 +94,12 @@ function message(rideId: string, text = "hello"): StoredMessage {
         senderId: "user-1",
         senderName: "Alex User",
         text,
-        createdAt: new Date()
+        createdAt: messageCreatedAt
     };
 }
 
-function dependencies(allowedRides: Set<string>) {
-    const accessChecks: Array<{ rideId: string; userId: string }> = [];
+function dependencies(allowedRides: ReadonlySet<string>): TestDependencies {
+    const accessChecks: AccessCheck[] = [];
 
     return {
         accessChecks,

@@ -5,6 +5,11 @@ import type { Socket } from "socket.io";
 import { readChatIdentity } from "../src/middleware/socketAuth.js";
 
 const secret = "socket-auth-test-secret";
+const validTokenLifetimeSeconds = 60;
+
+function currentEpochSeconds(): number {
+    return Math.floor(Date.now() / 1000);
+}
 
 function socketWithToken(token: string): Socket {
     return {
@@ -15,7 +20,7 @@ function socketWithToken(token: string): Socket {
 }
 
 function createToken(overrides: Record<string, unknown> = {}): string {
-    const now = Math.floor(Date.now() / 1000);
+    const now = currentEpochSeconds();
 
     return jwt.sign(
         {
@@ -24,7 +29,7 @@ function createToken(overrides: Record<string, unknown> = {}): string {
             aud: "ouechat",
             scope: "chat",
             iat: now,
-            exp: now + 60,
+            exp: now + validTokenLifetimeSeconds,
             ...overrides
         },
         secret
@@ -47,7 +52,7 @@ test("rejects a missing or invalid JWT", () => {
 });
 
 test("rejects an expired JWT", () => {
-    const now = Math.floor(Date.now() / 1000);
+    const now = currentEpochSeconds();
     const token = jwt.sign(
         {
             sub: "user-1",

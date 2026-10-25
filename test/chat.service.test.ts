@@ -3,8 +3,25 @@ import test from "node:test";
 import Message from "../src/models/message.model.js";
 import { getRecentMessages } from "../src/services/chat.service.js";
 
+interface StubMessage {
+    _id: {
+        toString: () => string;
+    };
+    rideId: string;
+    senderId: string;
+    senderName: string;
+    text: string;
+    createdAt: Date;
+}
+
+interface MessageQueryStub {
+    sort(value: unknown): MessageQueryStub;
+    limit(value: unknown): MessageQueryStub;
+    lean(): Promise<StubMessage[]>;
+}
+
 test("getRecentMessages queries the latest 100 and returns display order", async () => {
-    const newestFirst = Array.from({ length: 100 }, (_, index) => {
+    const newestFirst: StubMessage[] = Array.from({ length: 100 }, (_, index) => {
         const messageNumber = 119 - index;
 
         return {
@@ -22,7 +39,7 @@ test("getRecentMessages queries the latest 100 and returns display order", async
 
     Object.defineProperty(Message, "find", {
         configurable: true,
-        value: () => ({
+        value: (): MessageQueryStub => ({
             sort(value: unknown) {
                 sortValue = value;
                 return this;

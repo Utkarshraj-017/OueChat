@@ -150,6 +150,47 @@ npm run build
 npm start
 ```
 
+## Run with Docker
+
+Docker is a supported deployment format for the service. The repository
+contains a multi-stage `Dockerfile` and a `compose.yaml` definition for the
+OueChat container.
+
+Prerequisites:
+
+- Docker Desktop or Docker Engine with Docker Compose
+- A `.env` file containing the configuration described above
+- A MongoDB instance reachable from the container
+
+Build and start OueChat:
+
+```powershell
+docker compose up --build -d
+```
+
+The Compose configuration publishes the configured `PORT` and passes the
+values from `.env` into the container. It starts OueChat only; it does not
+create a MongoDB container, so `CHAT_MONGODB_URI` must point to an existing
+database that the container can reach.
+
+View service logs:
+
+```powershell
+docker compose logs -f ouechat
+```
+
+Check the containerized service:
+
+```powershell
+Invoke-RestMethod http://localhost:4000/health
+```
+
+Stop the service:
+
+```powershell
+docker compose down
+```
+
 Health check:
 
 ```http

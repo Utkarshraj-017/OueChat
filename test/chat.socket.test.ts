@@ -3,6 +3,9 @@ import test from "node:test";
 import type { Socket } from "socket.io";
 import { enforceTokenLifetime } from "../src/sockets/chat.socket.js";
 
+const tokenLifetimeMs = 20;
+const expirationWaitMs = 60;
+
 class ExpiringSocket {
     disconnected = false;
     readonly emitted: Array<{ event: string; payload: unknown }> = [];
@@ -36,10 +39,12 @@ test("disconnects a socket when its token expires", async () => {
 
     enforceTokenLifetime(
         socket as unknown as Socket,
-        Date.now() + 20
+        Date.now() + tokenLifetimeMs
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    await new Promise<void>((resolve) => {
+        setTimeout(resolve, expirationWaitMs);
+    });
 
     assert.equal(socket.disconnected, true);
     assert.deepEqual(socket.emitted, [

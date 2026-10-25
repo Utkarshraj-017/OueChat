@@ -8,6 +8,7 @@
 
 # Build and test output
 **/dist/
+**/dist-test/
 **/build/
 **/coverage/
 
